@@ -1,0 +1,13 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+# Keys and secrets
+*.pem
+*.key
+# Python
+__pycache__/
+.pytest_cache/
+# Ansible
+ansible/inventory.ini

@@ -1,0 +1,4 @@
+pytest
+yamllint
+ansible-core
+ansible-lint

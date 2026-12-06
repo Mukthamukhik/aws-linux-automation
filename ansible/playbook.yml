@@ -1,0 +1,89 @@
+---
+- name: Configure web server and automated health checks
+  hosts: web
+  become: true
+  vars:
+    health_check_interval: 5min
+
+  tasks:
+    - name: Install nginx and python3
+      ansible.builtin.dnf:
+        name:
+          - nginx
+          - python3
+        state: present
+
+    - name: Deploy the website home page
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: /usr/share/nginx/html/index.html
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart nginx
+
+    - name: Start nginx and enable it at boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Copy the health check script
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../scripts/health_check.py"
+        dest: /usr/local/bin/health_check.py
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the health check systemd service
+      ansible.builtin.template:
+        src: healthcheck.service.j2
+        dest: /etc/systemd/system/healthcheck.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd
+
+    - name: Install the health check systemd timer
+      ansible.builtin.template:
+        src: healthcheck.timer.j2
+        dest: /etc/systemd/system/healthcheck.timer
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd
+
+    - name: Rotate the health check log weekly
+      ansible.builtin.copy:
+        dest: /etc/logrotate.d/healthcheck
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          /var/log/healthcheck.log {
+              weekly
+              rotate 4
+              compress
+              missingok
+              notifempty
+          }
+
+    - name: Apply pending systemd changes now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable and start the health check timer
+      ansible.builtin.systemd:
+        name: healthcheck.timer
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true

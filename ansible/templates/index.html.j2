@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Linux Automation Project</title>
+</head>
+<body>
+  <h1>Server configured with Ansible</h1>
+  <p>Host: {{ ansible_facts['hostname'] }}</p>
+  <p>OS: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</p>
+  <p>Provisioned with Terraform. Configured with Ansible. Monitored with CloudWatch.</p>
+</body>
+</html>

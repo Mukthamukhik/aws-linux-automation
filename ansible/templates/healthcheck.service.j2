@@ -1,0 +1,8 @@
+[Unit]
+Description=Run Linux health check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/health_check.py --services nginx
+StandardOutput=append:/var/log/healthcheck.log
+SuccessExitStatus=0 1 2
